@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090716" />
+  <title>18+ | A Special Celebration</title>
+  <style>
+    :root { --gold:#ffd978; --pink:#ff6db4; --panel:rgba(18,14,39,.78); }
+    * { box-sizing:border-box; }
+    body {
+      margin:0; min-height:100vh; overflow:hidden; color:#fff;
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:radial-gradient(ellipse at 50% 110%,#54205e 0%,#1a1238 42%,#080714 100%);
+    }
+    .ambient {
+      position:fixed; inset:0; pointer-events:none; opacity:.75;
+      background:
+        radial-gradient(circle at 15% 20%,rgba(255,109,180,.22),transparent 25%),
+        radial-gradient(circle at 85% 28%,rgba(111,104,255,.24),transparent 28%),
+        radial-gradient(circle at 50% 80%,rgba(255,217,120,.13),transparent 32%);
+      animation: glow 8s ease-in-out infinite alternate;
+    }
+    @keyframes glow { to { transform:scale(1.12); opacity:1; } }
+    #celebrationVideo {
+      position:fixed; inset:0; width:100%; height:100%; object-fit:cover;
+      opacity:0; z-index:-1; transition:opacity 1s ease;
+    }
+    body.celebrating #celebrationVideo { opacity:.34; }
+    .shade { position:fixed; inset:0; background:rgba(5,4,18,.34); pointer-events:none; }
+    .screen {
+      position:relative; z-index:2; min-height:100vh; display:grid; place-items:center;
+      padding:24px;
+    }
+    .card {
+      width:min(92vw,510px); padding:clamp(28px,6vw,48px);
+      text-align:center; border:1px solid rgba(255,255,255,.17);
+      border-radius:28px; background:var(--panel); backdrop-filter:blur(18px);
+      box-shadow:0 25px 90px rgba(0,0,0,.38), inset 0 1px rgba(255,255,255,.08);
+      animation: arrive .8s cubic-bezier(.2,.8,.2,1) both;
+    }
+    @keyframes arrive { from { opacity:0; transform:translateY(22px) scale(.97); } to {opacity:1;transform:none;} }
+    .eyebrow { color:var(--gold); letter-spacing:.24em; font-size:.72rem; font-weight:800; }
+    h1 { font-size:clamp(2rem,8vw,3.35rem); line-height:1.05; margin:18px 0 12px; }
+    .accent { color:var(--gold); }
+    p { color:#d8d3e8; line-height:1.6; margin:0 auto 28px; max-width:360px; }
+    .buttons { display:flex; gap:13px; justify-content:center; }
+    button {
+      min-width:118px; border:0; border-radius:999px; padding:14px 25px;
+      font-size:1rem; font-weight:850; letter-spacing:.08em; cursor:pointer;
+      transition:transform .2s, box-shadow .2s, opacity .2s;
+    }
+    button:focus-visible { outline:3px solid white; outline-offset:4px; }
+    .yes { color:#24142b; background:linear-gradient(135deg,#fff0b6,#ffc95d); box-shadow:0 8px 28px rgba(255,201,93,.3); }
+    .yes:hover { transform:translateY(-3px) scale(1.04); box-shadow:0 12px 35px rgba(255,201,93,.42); }
+    .no { color:#aaa5b8; background:rgba(255,255,255,.08); cursor:not-allowed; opacity:.55; }
+    .hint { margin-top:20px; font-size:.76rem; color:#918aa8; }
+    .modal-wrap {
+      position:fixed; inset:0; z-index:5; display:none; place-items:center; padding:22px;
+      background:rgba(5,3,16,.48); backdrop-filter:blur(7px);
+    }
+    .modal-wrap.show { display:grid; }
+    .modal {
+      position:relative; width:min(92vw,570px); padding:42px 28px;
+      text-align:center; border:1px solid rgba(255,255,255,.22); border-radius:30px;
+      background:linear-gradient(145deg,rgba(48,25,72,.94),rgba(13,12,38,.96));
+      box-shadow:0 25px 100px rgba(0,0,0,.5); animation: pop .55s cubic-bezier(.18,.9,.3,1.2) both;
+    }
+    @keyframes pop { from { opacity:0; transform:scale(.72) rotate(-3deg); } to {opacity:1;transform:scale(1) rotate(0);} }
+    .cake { font-size:3.3rem; margin-bottom:8px; }
+    .modal h2 { font-size:clamp(2.2rem,8vw,4rem); line-height:1; margin:12px 0; color:var(--gold); text-shadow:0 0 30px rgba(255,217,120,.24); }
+    .modal p { margin:15px auto 24px; }
+    .close { min-width:0; color:#20152b; background:linear-gradient(135deg,#ffd978,#ff8fc4); }
+    #confetti { position:fixed; inset:0; z-index:4; pointer-events:none; overflow:hidden; }
+    .piece { position:absolute; top:-15px; width:9px; height:15px; opacity:.95; animation: fall linear forwards; }
+    @keyframes fall { to { transform:translate3d(var(--drift),110vh,0) rotate(900deg); opacity:.8; } }
+    .spark {
+      position:fixed; width:3px; height:3px; border-radius:50%; background:white;
+      box-shadow:0 0 12px 3px rgba(255,255,255,.6); animation: twinkle 2.5s infinite ease-in-out;
+    }
+    @keyframes twinkle { 50% { opacity:.2; transform:scale(.5); } }
+    @media(max-width:420px) { .buttons { flex-direction:column; } button { width:100%; } }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="ambient"></div>
+  <!-- Optional: replace the source below with your own celebratory MP4 video URL. -->
+  <video id="celebrationVideo" autoplay muted loop playsinline>
+    <source src="https://videos.pexels.com/video-files/3195394/3195394-hd_1920_1080_25fps.mp4" type="video/mp4">
+  </video>
+  <div class="shade"></div>
+  <div id="confetti"></div>
+
+  <main class="screen">
+    <section class="card" id="ageCard" aria-labelledby="question">
+      <div class="eyebrow">WELCOME TO THE NEXT CHAPTER</div>
+      <h1 id="question">Are you <span class="accent">18 years</span> or older?</h1>
+      <p>A new chapter begins here. Please confirm your age to continue.</p>
+      <div class="buttons">
+        <button class="yes" id="yesButton">YES</button>
+        <button class="no" type="button" disabled aria-disabled="true" title="This option is unavailable">NO</button>
+      </div>
+      <div class="hint">ONE CLICK. ONE BIG CELEBRATION.</div>
+    </section>
+  </main>
+
+  <section class="modal-wrap" id="birthdayModal" role="dialog" aria-modal="true" aria-labelledby="birthdayTitle">
+    <div class="modal">
+      <div class="cake">🎂</div>
+      <div class="eyebrow">A BRAND NEW CHAPTER</div>
+      <h2 id="birthdayTitle">HAPPY<br>BIRTHDAY!</h2>
+      <p>Here's to 18 years of memories and a lifetime of possibilities. Let the celebrations begin! 🥳</p>
+      <button class="close" id="closeButton">LET'S CELEBRATE</button>
+    </div>
+  </section>
+
+  <script>
+    const yesButton = document.getElementById('yesButton');
+    const modal = document.getElementById('birthdayModal');
+    const closeButton = document.getElementById('closeButton');
+    const confettiLayer = document.getElementById('confetti');
+    const video = document.getElementById('celebrationVideo');
+
+    // Decorative stars in the background.
+    for (let i = 0; i < 45; i++) {
+      const star = document.createElement('i');
+      star.className = 'spark';
+      star.style.left = Math.random() * 100 + '%';
+      star.style.top = Math.random() * 100 + '%';
+      star.style.animationDelay = Math.random() * 3 + 's';
+      document.body.appendChild(star);
+    }
+
+    function launchConfetti() {
+      const colors = ['#ffd978', '#ff6db4', '#9d8cff', '#70e6d0', '#ffffff'];
+      for (let i = 0; i < 150; i++) {
+        const piece = document.createElement('i');
+        piece.className = 'piece';
+        piece.style.left = Math.random() * 100 + '%';
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = (3 + Math.random() * 4) + 's';
+        piece.style.animationDelay = (Math.random() * 1.5) + 's';
+        piece.style.setProperty('--drift', (Math.random() * 240 - 120) + 'px');
+        piece.style.borderRadius = Math.random() > .5 ? '50%' : '2px';
+        confettiLayer.appendChild(piece);
+        setTimeout(() => piece.remove(), 8500);
+      }
+    }
+
+    yesButton.addEventListener('click', () => {
+      document.body.classList.add('celebrating');
+      modal.classList.add('show');
+      launchConfetti();
+      video.play().catch(() => {});
+      closeButton.focus();
+    });
+
+    closeButton.addEventListener('click', () => {
+      modal.classList.remove('show');
+      yesButton.focus();
+    });
+
+    modal.addEventListener('click', (event) => {
+      if (event.target === modal) modal.classList.remove('show');
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && modal.classList.contains('show')) {
+        modal.classList.remove('show');
+        yesButton.focus();
+      }
+    });
+  </script>
+</body>
+</html>
